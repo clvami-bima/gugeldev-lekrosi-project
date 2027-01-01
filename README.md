@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Buku Stok Warung
 
-## Getting Started
+Aplikasi stok warung dengan agen AI untuk menyiapkan pesanan restok. AI menyiapkan pesanan, pemilik yang memutuskan.
 
-First, run the development server:
+**Demo:** https://gugeldev-lekrosi-project.vercel.app
+
+## Fitur
+
+- Satu tombol **Siapkan restok**
+- Prioritas barang berdasarkan perkiraan hari sampai habis
+- Batas budget dan catatan dari pemilik (misalnya ada pesanan hajatan)
+- Alasan untuk setiap barang yang diusulkan
+- Persetujuan pemilik dengan PIN sebelum pesanan dicatat
+- Barang yang sudah dipesan tidak diusulkan lagi
+- Stok bertambah saat barang dinyatakan sudah datang
+
+## Cara kerja agen
+
+1. Pemilik mengisi budget dan catatan (opsional).
+2. AI memanggil `getStock`.
+3. Aplikasi mengembalikan barang yang menipis, beserta harga dan penjualan harian.
+4. AI mengajukan pesanan lewat `usulkanPesanan`.
+5. Aplikasi memeriksa ulang jumlah dan total harga terhadap budget.
+6. Pemilik memilih Setuju atau Tolak.
+
+AI tidak memiliki fungsi untuk menyetujui atau menyimpan pesanan.
+
+## Teknologi
+
+Next.js, Supabase, Gemini API, Vercel.
+
+## Menjalankan di komputer
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buat berkas `.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+GEMINI_API_KEY=
+SUPABASE_URL=
+SUPABASE_SERVICE_ROLE_KEY=
+PIN_PEMILIK=
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Database memakai tabel `products` (id, name, stock, min_stock, price, daily_sales), tabel `purchase_orders` (id, items, created_at, received_at), dan fungsi `terima_pesanan`.
 
-## Learn More
+## Keterbatasan
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Persetujuan hanya mencatat pesanan, belum mengirimnya ke pemasok.
+- Data barang, harga, dan penjualan harian adalah data contoh.
+- Penjualan harian belum dihitung otomatis dari transaksi.
