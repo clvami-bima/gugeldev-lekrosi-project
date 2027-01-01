@@ -2,6 +2,9 @@ import { createClient } from "@supabase/supabase-js";
 import { getStock } from "@/lib/tools";
 
 export async function POST(req: Request) {
+  if (!process.env.PIN_PEMILIK || req.headers.get("x-pin") !== process.env.PIN_PEMILIK) {
+    return Response.json({ pesan: "PIN salah" }, { status: 401 });
+  }
   const body = await req.json().catch(() => null);
   const items: any[] = Array.isArray(body?.items) ? body.items : [];
   const stok = await getStock();

@@ -10,6 +10,7 @@ export default function Restok() {
   const [usulan, setUsulan] = useState<Item[]>([]);
   const [status, setStatus] = useState("");
   const [sibuk, setSibuk] = useState(false);
+  const [pin, setPin] = useState("");
 
   async function siapkan() {
     setSibuk(true);
@@ -35,9 +36,14 @@ export default function Restok() {
     try {
       const res = await fetch("/api/pesanan", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-pin": pin },
         body: JSON.stringify({ items: usulan }),
       });
+      if (res.status === 401) {
+        setStatus("PIN salah.");
+        setSibuk(false);
+        return;
+      }
       if (!res.ok) throw new Error();
       setUsulan([]);
       setStatus("Pesanan disetujui dan dicatat.");
@@ -74,7 +80,8 @@ export default function Restok() {
               </li>
             ))}
           </ul>
-          <div className="mt-3 flex gap-3">
+          <div className="mt-3 flex flex-wrap gap-3">
+            <input type="password" inputMode="numeric" placeholder="PIN" aria-label="PIN pemilik" value={pin} onChange={(e) => setPin(e.target.value)} className="w-24 border border-stone-300 px-3 py-2" />
             <button onClick={setuju} disabled={sibuk} className="bg-amber-400 px-6 py-2 font-semibold disabled:opacity-50">Setuju</button>
             <button onClick={tolak} disabled={sibuk} className="border border-stone-300 px-6 py-2">Tolak</button>
           </div>

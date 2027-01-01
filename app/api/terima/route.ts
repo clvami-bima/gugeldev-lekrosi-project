@@ -1,6 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 
 export async function POST(req: Request) {
+  if (!process.env.PIN_PEMILIK || req.headers.get("x-pin") !== process.env.PIN_PEMILIK) {
+    return Response.json({ pesan: "PIN salah" }, { status: 401 });
+  }
   const body = await req.json().catch(() => null);
   if (!Number.isInteger(body?.id)) {
     return Response.json({ pesan: "Pesanan tidak valid" }, { status: 400 });
