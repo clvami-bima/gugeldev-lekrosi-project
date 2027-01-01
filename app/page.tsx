@@ -1,15 +1,12 @@
 import { createClient } from "@supabase/supabase-js";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import Restok from "./restok";
 
 async function DaftarStok() {
-  await connection(); // ambil data terbaru tiap halaman dibuka
+  await connection();
 
-  const supabase = createClient(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  );
-
+  const supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
   const { data, error } = await supabase
     .from("products")
     .select("id, name, stock, min_stock")
@@ -17,46 +14,44 @@ async function DaftarStok() {
 
   if (error) return <p className="text-red-600">Gagal: {error.message}</p>;
 
+  const menipis = data.filter((b) => b.stock < b.min_stock);
+  const aman = data.filter((b) => b.stock >= b.min_stock);
+
   return (
-    <ul className="divide-y divide-amber-100 overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-sm">
-      {data.map((barang) => {
-        const menipis = barang.stock < barang.min_stock;
-        return (
-          <li key={barang.id} className="flex items-center justify-between gap-4 px-5 py-4">
-            <div>
-              <p className="font-semibold">{barang.name}</p>
-              <p className="text-sm text-stone-500">
-                Stok {barang.stock} · minimum {barang.min_stock}
-              </p>
-            </div>
-            <span
-              className={`shrink-0 rounded-full px-3 py-1 text-sm font-medium ${
-                menipis ? "bg-amber-400 text-stone-900" : "bg-stone-100 text-stone-600"
-              }`}
-            >
-              {menipis ? "Hampir habis" : "Aman"}
-            </span>
+    <>
+      <h2 className="font-bold">Hampir habis</h2>
+      <ul className="divide-y divide-stone-200 border-y border-stone-200">
+        {menipis.map((b) => (
+          <li key={b.id} className="flex justify-between border-l-4 border-l-amber-400 py-3 pl-3">
+            <span className="font-semibold">{b.name}</span>
+            <span>{b.stock} dari minimum {b.min_stock}</span>
           </li>
-        );
-      })}
-    </ul>
+        ))}
+      </ul>
+
+      <h2 className="mt-6 text-sm text-stone-500">Aman</h2>
+      <ul className="divide-y divide-stone-100 text-sm text-stone-500">
+        {aman.map((b) => (
+          <li key={b.id} className="flex justify-between py-2">
+            <span>{b.name}</span>
+            <span>{b.stock}</span>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
 export default function Home() {
   return (
-    <main className="min-h-screen">
-      <header className="bg-amber-400 px-6 py-6">
-        <div className="mx-auto max-w-2xl">
-          <h1 className="text-2xl font-bold">Stok Toko</h1>
-          <p className="text-sm">Pantau barang yang perlu segera dipesan</p>
-        </div>
-      </header>
-      <section className="mx-auto max-w-2xl px-6 py-6">
+    <main className="min-h-screen bg-white text-stone-900">
+      <div className="mx-auto max-w-2xl px-6 py-8">
+        <h1 className="mb-6 border-b border-stone-300 pb-3 text-2xl font-bold">Stok Toko</h1>
+        <Restok />
         <Suspense fallback={<p>Memuat...</p>}>
           <DaftarStok />
         </Suspense>
-      </section>
+      </div>
     </main>
   );
 }
