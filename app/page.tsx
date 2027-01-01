@@ -1,7 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { getPesananAktif } from "@/lib/tools";
 import Restok from "./restok";
+import Terima from "./terima";
 
 async function DaftarStok() {
   await connection();
@@ -14,16 +16,36 @@ async function DaftarStok() {
 
   if (error) return <p className="text-red-600">Gagal: {error.message}</p>;
 
+  const aktif = await getPesananAktif();
+  const dipesan = new Set(aktif.flatMap((p) => p.items.map((i: { id: number }) => i.id)));
   const menipis = data.filter((b) => b.stock < b.min_stock);
   const aman = data.filter((b) => b.stock >= b.min_stock);
 
   return (
     <>
+      {aktif.length > 0 && (
+        <div className="mb-6">
+          <h2 className="font-bold">Menunggu barang datang</h2>
+          {aktif.map((p) => (
+            <div key={p.id} className="border-b border-stone-200 py-3">
+              <p className="text-sm text-stone-500">
+                Dipesan {new Date(p.created_at).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" })}
+              </p>
+              <p>{p.items.map((i: { nama: string; jumlah: number }) => `${i.nama} (${i.jumlah})`).join(", ")}</p>
+              <Terima id={p.id} />
+            </div>
+          ))}
+        </div>
+      )}
+
       <h2 className="font-bold">Hampir habis</h2>
       <ul className="divide-y divide-stone-200 border-y border-stone-200">
         {menipis.map((b) => (
-          <li key={b.id} className="flex justify-between border-l-4 border-l-amber-400 py-3 pl-3">
-            <span className="font-semibold">{b.name}</span>
+          <li key={b.id} className="flex justify-between gap-4 border-l-4 border-l-amber-400 py-3 pl-3">
+            <span className="font-semibold">
+              {b.name}
+              {dipesan.has(b.id) && <span className="ml-2 text-sm font-normal text-stone-500">sudah dipesan</span>}
+            </span>
             <span>{b.stock} dari minimum {b.min_stock}</span>
           </li>
         ))}

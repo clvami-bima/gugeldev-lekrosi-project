@@ -1,9 +1,11 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 type Item = { id: number; nama: string; jumlah: number };
 
 export default function Restok() {
+  const router = useRouter();
   const [langkah, setLangkah] = useState<string[]>([]);
   const [usulan, setUsulan] = useState<Item[]>([]);
   const [status, setStatus] = useState("");
@@ -17,9 +19,10 @@ export default function Restok() {
     try {
       const res = await fetch("/api/agen", { method: "POST" });
       const data = await res.json();
+      const daftar: Item[] = data.usulan ?? [];
       setLangkah(data.langkah ?? []);
-      setUsulan(data.usulan ?? []);
-      setStatus(data.pesan ?? "");
+      setUsulan(daftar);
+      setStatus(data.pesan ?? (daftar.length ? "" : "Tidak ada barang yang perlu dipesan."));
     } catch {
       setStatus("Gagal menghubungi AI. Coba lagi.");
     }
@@ -38,6 +41,7 @@ export default function Restok() {
       if (!res.ok) throw new Error();
       setUsulan([]);
       setStatus("Pesanan disetujui dan dicatat.");
+      router.refresh();
     } catch {
       setStatus("Pesanan gagal disimpan. Coba lagi.");
     }
