@@ -38,20 +38,28 @@ async function DaftarStok() {
         </div>
       )}
 
-      <h2 className="font-bold">Hampir habis</h2>
+      <h2 className="pb-2 font-bold">Hampir habis ({menipis.length})</h2>
       <ul className="divide-y divide-stone-200 border-y border-stone-200">
         {menipis.map((b) => (
-          <li key={b.id} className="flex justify-between gap-4 border-l-4 border-l-amber-400 py-3 pl-3">
-            <span className="font-semibold">
-              {b.name}
-              {dipesan.has(b.id) && <span className="ml-2 text-sm font-normal text-stone-500">sudah dipesan</span>}
+          <li key={b.id} className="flex items-center justify-between gap-4 py-3">
+            <div className="flex-1">
+              <p className="font-semibold">
+                {b.name}
+                {dipesan.has(b.id) && <span className="ml-2 inline-block -rotate-3 border border-stone-900 px-1 text-xs uppercase">dipesan</span>}
+              </p>
+              <div className="mt-2 h-1.5 w-full max-w-48 bg-stone-100" aria-hidden="true">
+                <div className="h-full bg-amber-400" style={{ width: `${Math.max(0, Math.min(100, (b.stock / b.min_stock) * 100))}%` }} />
+              </div>
+            </div>
+            <span className="shrink-0 text-right tabular-nums">
+              <span className="block text-xl font-bold leading-tight">{b.stock}</span>
+              <span className="block text-xs text-stone-500">min. {b.min_stock}</span>
             </span>
-            <span>{b.stock} dari minimum {b.min_stock}</span>
           </li>
         ))}
       </ul>
 
-      <h2 className="mt-6 text-sm text-stone-500">Aman</h2>
+      <h2 className="mt-8 border-b border-stone-200 pb-2 text-sm text-stone-500">Aman ({aman.length})</h2>
       <ul className="divide-y divide-stone-100 text-sm text-stone-500">
         {aman.map((b) => (
           <li key={b.id} className="flex justify-between py-2">
@@ -67,8 +75,11 @@ async function DaftarStok() {
 export default function Home() {
   return (
     <main className="min-h-screen bg-white text-stone-900">
-      <div className="mx-auto max-w-2xl px-6 py-8">
-        <h1 className="mb-6 border-b border-stone-300 pb-3 text-2xl font-bold">Stok Toko</h1>
+      <div className="mx-auto min-h-screen max-w-2xl border-l-2 border-red-300 px-5 py-8 ml-3 sm:mx-auto">
+        <header className="mb-6 border-b-2 border-stone-900 pb-3">
+          <h1 className="inline-block -rotate-1 bg-amber-300 px-2 text-3xl font-black tracking-tight">Buku Stok Warung</h1>
+          <p className="mt-2 text-sm text-stone-500">AI menyiapkan pesanan, kamu yang memutuskan.</p>
+        </header>
         <Restok />
         <Suspense fallback={<p>Memuat...</p>}>
           <DaftarStok />
