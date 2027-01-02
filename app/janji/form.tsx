@@ -78,6 +78,7 @@ export default function Form({ produk }: { produk: { id: number; nama: string }[
         const r = await kirim({ aksi: "kendala", ...k });
         if (!r) return;
         setTerancam(r.terancam);
+        router.refresh();
         if (!r.terancam.length) setStatus("Tidak ada pesanan yang terancam.");
       }}>Cek dampak</button>
 

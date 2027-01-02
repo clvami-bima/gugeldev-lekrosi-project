@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { cekTerancam } from "@/lib/janji";
 import { muatData } from "@/lib/janji-db";
 import Form from "./janji/form";
 
@@ -9,7 +10,8 @@ const judul = "mb-2 font-mono font-bold uppercase";
 async function Isi() {
   await connection();
   const d = await muatData();
-  const total = (t: string) => d.pesanan.filter((p) => p.tanggal === t).reduce((a, p) => a + p.jumlah, 0);
+  // hanya pesanan yang tidak muat pada tanggal berkendala
+  const terancam = new Set(Object.entries(d.khusus).flatMap(([t, k]) => cekTerancam(d, t, k).map((p) => p.id)));
   const nama = (id: number) => d.produk.find((p) => p.id === id)?.nama;
 
   return (
@@ -17,7 +19,7 @@ async function Isi() {
       <h2 className={judul}>Papan pesanan</h2>
       <ul className="mb-8 divide-y divide-stone-200 border-2 border-stone-900 bg-white text-stone-900">
         {d.pesanan.map((p) => {
-          const lebih = total(p.tanggal) > (d.khusus[p.tanggal] ?? d.kapasitas);
+          const lebih = terancam.has(p.id);
           return (
             <li key={p.id} className="flex justify-between gap-3 p-3">
               <div>

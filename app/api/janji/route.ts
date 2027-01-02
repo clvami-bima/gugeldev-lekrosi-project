@@ -69,7 +69,11 @@ export async function POST(req: Request) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal) || !(tanggal >= hariIni()) || !Number.isInteger(kapasitas) || kapasitas < 0) {
         return salah("Isi tanggal dan sisa kapasitas.");
       }
+      if (!pinBenar(req)) return salah("PIN salah.", 401);
       const kena = cekTerancam(data, tanggal, kapasitas);
+      // kendala adalah fakta: disimpan saat dilaporkan, jadwal baru tetap menunggu persetujuan
+      const simpan = await db().from("ja_kendala").upsert({ tanggal, kapasitas, catatan });
+      if (simpan.error) throw new Error(simpan.error.message);
 
       if (b.aksi === "kendala") {
         const draf = kena.length ? await drafPesan(kena, catatan) : [];
@@ -78,9 +82,6 @@ export async function POST(req: Request) {
         });
       }
 
-      if (!pinBenar(req)) return salah("PIN salah.", 401);
-      const simpan = await db().from("ja_kendala").upsert({ tanggal, kapasitas, catatan });
-      if (simpan.error) throw new Error(simpan.error.message);
       for (const p of kena) {
         if (!p.tanggalBaru) continue;
         const { error } = await db().from("ja_pesanan").update({ tanggal: p.tanggalBaru }).eq("id", p.id);
