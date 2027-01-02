@@ -85,7 +85,8 @@ export async function POST(req: Request) {
         if (!p.tanggalBaru) continue;
         const { error } = await db().from("ja_pesanan").update({ tanggal: p.tanggalBaru }).eq("id", p.id);
         if (error) throw new Error(error.message);
-        await db().from("ja_riwayat").insert({ isi: `Jadwal ulang: ${p.pelanggan} ${tanggal} → ${p.tanggalBaru}` });
+        const pesan = String(b.pesan?.[p.id] ?? "").slice(0, 600);
+        await db().from("ja_riwayat").insert({ isi: `Jadwal ulang: ${p.pelanggan} ${tanggal} → ${p.tanggalBaru}. Draf (belum dikirim): ${pesan || "-"}` });
       }
       const sisa = kena.filter((p) => !p.tanggalBaru).length;
       return Response.json({ pesan: sisa ? `Disetujui. ${sisa} pesanan belum dapat jadwal.` : "Jadwal diperbarui." });

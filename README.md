@@ -1,54 +1,47 @@
-# Buku Stok Warung
+# JanjiAman
 
-Aplikasi stok warung dengan agen AI untuk menyiapkan pesanan restok. AI menyiapkan pesanan, pemilik yang memutuskan.
+Agen AI penjaga janji pesanan bagi UMKM pre-order. AI menyiapkan, pemilik memutuskan.
+Dibuat untuk Tech League GDGoC IPB 2026/2027.
 
 **Demo:** https://gugeldev-lekrosi-project.vercel.app
 
-## Fitur
+## Key features
 
-- Satu tombol **Siapkan restok**
-- Prioritas barang berdasarkan perkiraan hari sampai habis
-- Batas budget dan catatan dari pemilik (misalnya ada pesanan hajatan)
-- Alasan untuk setiap barang yang diusulkan
-- Persetujuan pemilik dengan PIN sebelum pesanan dicatat
-- Barang yang sudah dipesan tidak diusulkan lagi
-- Stok bertambah saat barang dinyatakan sudah datang
+- Cek sanggup berdasarkan kapasitas harian dan bahan
+- Saran tanggal atau jumlah lain
+- Deteksi pesanan terancam saat ada kendala, dengan jadwal baru
+- Draf pesan pelanggan dari AI yang bisa diedit (tidak dikirim otomatis)
+- Persetujuan pemilik dengan PIN dan riwayat keputusan
 
-## Cara kerja agen
+## Tech stack
 
-1. Pemilik mengisi budget dan catatan (opsional).
-2. AI memanggil `getStock`.
-3. Aplikasi mengembalikan barang yang menipis, beserta harga dan penjualan harian.
-4. AI mengajukan pesanan lewat `usulkanPesanan`.
-5. Aplikasi memeriksa ulang jumlah dan total harga terhadap budget.
-6. Pemilik memilih Setuju atau Tolak.
+Next.js 16, React 19, Tailwind CSS 4, Supabase, Gemini API (tool calling), Vercel.
 
-AI tidak memiliki fungsi untuk menyetujui atau menyimpan pesanan.
+## System prerequisites
 
-## Teknologi
+Node.js 20 atau lebih baru, akun Supabase, Gemini API key.
 
-Next.js, Supabase, Gemini API, Vercel.
+## Environment variables
 
-## Menjalankan di komputer
+`GEMINI_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PIN_PEMILIK`
 
-```bash
-npm install
-npm run dev
-```
+## Getting started
 
-Buat berkas `.env.local`:
+1. Jalankan `database-janjiaman.sql` lalu `data-demo.sql` di Supabase SQL Editor.
+2. Isi `.env.local`.
+3. `npm install`, lalu `npm run dev`.
 
-```
-GEMINI_API_KEY=
-SUPABASE_URL=
-SUPABASE_SERVICE_ROLE_KEY=
-PIN_PEMILIK=
-```
+## Usage example
 
-Database memakai tabel `products` (id, name, stock, min_stock, price, daily_sales), tabel `purchase_orders` (id, items, created_at, received_at), dan fungsi `terima_pesanan`.
+- Pesan 50 Nasi Box Ayam Bakar untuk 12 Januari 2027: ditolak, disarankan 13 Januari.
+- Kendala 15 Januari, sanggup 110 porsi: satu pesanan dipindah ke 16 Januari dengan draf pesan.
 
-## Keterbatasan
+## Demo credentials
 
-- Persetujuan hanya mencatat pesanan, belum mengirimnya ke pemasok.
-- Data barang, harga, dan penjualan harian adalah data contoh.
-- Penjualan harian belum dihitung otomatis dari transaksi.
+PIN: (isi sebelum dikumpulkan)
+
+## License & acknowledgments
+
+Hak cipta milik tim. Seluruh data bersifat fiktif.
+Dikembangkan dari Buku Stok Warung (`/warung`). Konsep draf pengingat merujuk TagihPintar.
+Alat AI: Claude (analisis, dokumentasi, dan penulisan kode fitur JanjiAman) serta Gemini (fitur agen di aplikasi).

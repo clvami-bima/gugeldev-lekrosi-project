@@ -89,7 +89,7 @@ export default function Form({ produk }: { produk: { id: number; nama: string }[
         </div>
       ))}
       {terancam.length > 0 && (
-        <button disabled={sibuk} className={tombol} onClick={() => setujui({ aksi: "setujuKendala", ...k })}>Setujui jadwal baru</button>
+        <button disabled={sibuk} className={tombol} onClick={() => setujui({ aksi: "setujuKendala", ...k, pesan: Object.fromEntries(terancam.map((p) => [p.id, p.pesan])) })}>Setujui jadwal baru</button>
       )}
     </>
   );
